@@ -1,0 +1,19 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["TESDDF678B.com.adrian.callitquits"],
+        "appID": "TESDDF678B.com.adrian.callitquits",
+        "paths": ["/join", "/join/*"],
+        "components": [
+          { "/": "/join", "comment": "Invite links open the Join screen" },
+          { "/": "/join/*", "comment": "Invite links open the Join screen" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["TESDDF678B.com.adrian.callitquits"]
+  }
+}

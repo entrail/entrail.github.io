@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a group · Call It Quits</title>
+<style>
+  :root {
+    --bg: #F4F5F7;
+    --card: #FFFFFF;
+    --text: #1C2333;
+    --text2: #5A6275;
+    --accent: #3E63DD;
+    --accent-text: #FFFFFF;
+    --border: #E2E5EC;
+    --code-bg: #EEF1F6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1A2132;
+      --card: #232B40;
+      --text: #F2F4F8;
+      --text2: #9BA3B5;
+      --accent: #6E8DF0;
+      --accent-text: #FFFFFF;
+      --border: #34405C;
+      --code-bg: #1C2438;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 24px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+  }
+  .badge {
+    width: 64px; height: 64px;
+    border-radius: 16px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 30px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+  }
+  h1 { font-size: 22px; margin-bottom: 6px; }
+  .lead { color: var(--text2); font-size: 15px; line-height: 1.5; margin-bottom: 22px; }
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 30px; letter-spacing: 4px; font-weight: 700;
+    background: var(--code-bg);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 14px 8px;
+    margin-bottom: 10px;
+    user-select: all;
+  }
+  .copy {
+    background: none; border: none;
+    color: var(--accent); font-size: 14px; font-weight: 600;
+    cursor: pointer; padding: 6px 10px; margin-bottom: 20px;
+  }
+  .btn {
+    display: block;
+    background: var(--accent); color: var(--accent-text);
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 16px; font-weight: 700;
+    text-decoration: none;
+    margin-bottom: 12px;
+  }
+  .note {
+    color: var(--text2); font-size: 13px; line-height: 1.55;
+    border-top: 1px solid var(--border);
+    padding-top: 16px; margin-top: 8px;
+  }
+  .note + .note { border-top: none; padding-top: 8px; margin-top: 0; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="badge">Q</div>
+  <h1>Call It Quits</h1>
+  <p class="lead" id="lead">You've been invited to join a group.<br>Du wurdest in eine Gruppe eingeladen.</p>
+
+  <div id="codeBlock">
+    <div class="code" id="code"></div>
+    <button class="copy" id="copy">Copy code · Code kopieren</button>
+  </div>
+
+  <a class="btn" id="openApp" href="#">Open in the app · In der App öffnen</a>
+  <a class="btn hidden" id="store" href="#">Download on the App Store</a>
+
+  <p class="note" id="betaNote">
+    The app is currently in private beta (TestFlight) and not yet on the App&nbsp;Store.
+    Ask the person who invited you for access, then enter the code above on the
+    “Join group” screen.
+  </p>
+  <p class="note" id="betaNoteDe">
+    Die App ist derzeit in privater Beta (TestFlight) und noch nicht im App&nbsp;Store.
+    Frag die Person, die dich eingeladen hat, nach Zugang und gib danach den Code oben
+    im Bildschirm „Gruppe beitreten“ ein.
+  </p>
+</main>
+<script>
+  // Flip to the App Store URL at public launch (ascAppId 6801194565); the
+  // beta notes hide automatically once set.
+  var STORE_URL = null; // 'https://apps.apple.com/app/id6801194565'
+
+  var params = new URLSearchParams(location.search);
+  var raw = (params.get('code') || '').replace(/[\s-]/g, '').toUpperCase();
+  var valid = /^[A-HJ-NP-Z2-9]{8}$/.test(raw);
+
+  var codeBlock = document.getElementById('codeBlock');
+  var openApp = document.getElementById('openApp');
+
+  if (valid) {
+    document.getElementById('code').textContent = raw.slice(0, 4) + '-' + raw.slice(4);
+    openApp.href = 'callitquits://join?code=' + raw;
+    document.getElementById('copy').addEventListener('click', function () {
+      navigator.clipboard && navigator.clipboard.writeText(raw);
+      this.textContent = 'Copied! · Kopiert!';
+    });
+  } else {
+    codeBlock.classList.add('hidden');
+    openApp.href = 'callitquits://join';
+    document.getElementById('lead').textContent =
+      'This invite link is missing its code — ask for a new one. · ' +
+      'Diesem Einladungslink fehlt der Code — bitte um einen neuen.';
+  }
+
+  if (STORE_URL) {
+    var store = document.getElementById('store');
+    store.href = STORE_URL;
+    store.classList.remove('hidden');
+    document.getElementById('betaNote').classList.add('hidden');
+    document.getElementById('betaNoteDe').classList.add('hidden');
+  }
+</script>
+</body>
+</html>
