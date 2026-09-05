@@ -3,17 +3,26 @@
     "apps": [],
     "details": [
       {
-        "appIDs": ["TESDDF678B.com.adrian.callitquits"],
-        "appID": "TESDDF678B.com.adrian.callitquits",
+        "appIDs": ["TESDDF678B.com.entrail.callitquits"],
+        "appID": "TESDDF678B.com.entrail.callitquits",
         "paths": ["/join", "/join/*"],
         "components": [
-          { "/": "/join", "comment": "Invite links open the Join screen" },
-          { "/": "/join/*", "comment": "Invite links open the Join screen" }
+          { "/": "/join", "comment": "Invite links open the Join screen (prod app)" },
+          { "/": "/join/*", "comment": "Invite links open the Join screen (prod app)" }
+        ]
+      },
+      {
+        "appIDs": ["TESDDF678B.com.adrian.callitquits"],
+        "appID": "TESDDF678B.com.adrian.callitquits",
+        "paths": ["/qa/join", "/qa/join/*"],
+        "components": [
+          { "/": "/qa/join", "comment": "QA invite links open the QA app (dev backend)" },
+          { "/": "/qa/join/*", "comment": "QA invite links open the QA app (dev backend)" }
         ]
       }
     ]
   },
   "webcredentials": {
-    "apps": ["TESDDF678B.com.adrian.callitquits"]
+    "apps": ["TESDDF678B.com.entrail.callitquits", "TESDDF678B.com.adrian.callitquits"]
   }
 }
