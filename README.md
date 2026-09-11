@@ -8,8 +8,9 @@ host, which project pages (like `call-it-quits-support`) cannot do.
 
 - `.well-known/apple-app-site-association` — iOS Universal Links: lets
   `https://entrail.github.io/join/?code=…` open the installed app directly
-  (Team `TESDDF678B`, bundle `com.adrian.callitquits`). Works for TestFlight
-  builds too.
+  (Team `TESDDF678B`). Covers both identities: prod `com.entrail.callitquits`
+  on `/join*` and QA `com.adrian.callitquits` on `/qa/join*`. Works for
+  TestFlight builds too.
 - `.well-known/assetlinks.json` — Android App Links. **Placeholder:** the
   SHA-256 fingerprint must be filled in once an Android keystore exists.
   After the first `eas build -p android`, run `eas credentials -p android`
@@ -17,9 +18,14 @@ host, which project pages (like `call-it-quits-support`) cannot do.
   app later uses Play App Signing, use the Play Console's app-signing
   certificate instead).
 - `join/index.html` — fallback landing page for people **without** the app:
-  shows the invite code, a `callitquits://` open-in-app button, and a beta
-  note. At public App Store launch, set `STORE_URL` in that file to
-  `https://apps.apple.com/app/id6801194565`.
+  shows the invite code, a `callitquits://` open-in-app button, and a store
+  button routed by device — iOS/desktop go to
+  `https://apps.apple.com/app/id6808959698` (live since 2026-09); Android
+  shows a "coming soon" note until the Play listing exists, then set
+  `STORE_URL_ANDROID` in that file to
+  `https://play.google.com/store/apps/details?id=com.entrail.callitquits`.
+- `qa/join/index.html` — same page for the QA app (TestFlight,
+  `callitquits-qa://`, ASC app `6801194565`); QA invite links use `/qa/join/`.
 - `.nojekyll` — makes GitHub Pages serve the `.well-known` dot-directory.
 
 ## Notes

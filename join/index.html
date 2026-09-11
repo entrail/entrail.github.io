@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Safari shows a native Open/Get banner for the installed/store app. -->
+<meta name="apple-itunes-app" content="app-id=6808959698">
 <title>Join a group · Call It Quits</title>
 <style>
   :root {
@@ -105,21 +107,21 @@
   <a class="btn" id="openApp" href="#">Open in the app · In der App öffnen</a>
   <a class="btn hidden" id="store" href="#">Download on the App Store</a>
 
-  <p class="note" id="betaNote">
-    The app is currently in private beta (TestFlight) and not yet on the App&nbsp;Store.
-    Ask the person who invited you for access, then enter the code above on the
-    “Join group” screen.
+  <p class="note" id="installNote">
+    Don’t have the app yet? Install it from the store, then enter the code above
+    on the “Join group” screen.
   </p>
-  <p class="note" id="betaNoteDe">
-    Die App ist derzeit in privater Beta (TestFlight) und noch nicht im App&nbsp;Store.
-    Frag die Person, die dich eingeladen hat, nach Zugang und gib danach den Code oben
+  <p class="note" id="installNoteDe">
+    Noch keine App? Installier sie aus dem Store und gib danach den Code oben
     im Bildschirm „Gruppe beitreten“ ein.
   </p>
 </main>
 <script>
-  // Flip to the App Store URL at public launch (prod app, ascAppId
-  // 6808959698); the beta notes hide automatically once set.
-  var STORE_URL = null; // 'https://apps.apple.com/app/id6808959698'
+  // Store links, routed by device below. The locale-neutral App Store URL
+  // redirects visitors to their own storefront. Android stays hidden until
+  // the Play listing is live — then fill in STORE_URL_ANDROID.
+  var STORE_URL_IOS = 'https://apps.apple.com/app/id6808959698';
+  var STORE_URL_ANDROID = null; // 'https://play.google.com/store/apps/details?id=com.entrail.callitquits'
 
   var params = new URLSearchParams(location.search);
   var raw = (params.get('code') || '').replace(/[\s-]/g, '').toUpperCase();
@@ -143,12 +145,24 @@
       'Diesem Einladungslink fehlt der Code — bitte um einen neuen.';
   }
 
-  if (STORE_URL) {
-    var store = document.getElementById('store');
-    store.href = STORE_URL;
+  // People with the app installed normally never reach this page — the OS
+  // opens the app straight from the link. Everyone else gets their store.
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var store = document.getElementById('store');
+  if (!isAndroid) {
+    store.href = STORE_URL_IOS;
     store.classList.remove('hidden');
-    document.getElementById('betaNote').classList.add('hidden');
-    document.getElementById('betaNoteDe').classList.add('hidden');
+  } else if (STORE_URL_ANDROID) {
+    store.href = STORE_URL_ANDROID;
+    store.textContent = 'Get it on Google Play';
+    store.classList.remove('hidden');
+  } else {
+    document.getElementById('installNote').textContent =
+      'Call It Quits for Android is coming soon — right now the app is ' +
+      'available for iPhone and iPad.';
+    document.getElementById('installNoteDe').textContent =
+      'Call It Quits für Android kommt bald — aktuell gibt es die App ' +
+      'für iPhone und iPad.';
   }
 </script>
 </body>
