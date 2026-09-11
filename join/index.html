@@ -84,6 +84,12 @@
     text-decoration: none;
     margin-bottom: 12px;
   }
+  /* Official store badge (Apple guidelines: min 40px height, clear space
+     of ¼ badge height, artwork never modified). */
+  .store-badge { display: inline-block; margin: 4px 0 12px; }
+  .store-badge img { display: block; height: 56px; }
+  /* Google's badge artwork carries built-in padding — compensate. */
+  .store-badge img.play { height: 82px; }
   .note {
     color: var(--text2); font-size: 13px; line-height: 1.55;
     border-top: 1px solid var(--border);
@@ -105,7 +111,7 @@
   </div>
 
   <a class="btn" id="openApp" href="#">Open in the app · In der App öffnen</a>
-  <a class="btn hidden" id="store" href="#">Download on the App Store</a>
+  <a class="store-badge hidden" id="store" href="#"><img id="storeBadge" alt=""></a>
 
   <p class="note" id="installNote">
     Don’t have the app yet? Install it from the store, then enter the code above
@@ -118,9 +124,10 @@
 </main>
 <script>
   // Store links, routed by device below. The locale-neutral App Store URL
-  // redirects visitors to their own storefront. Android stays hidden until
-  // the Play listing is live — then fill in STORE_URL_ANDROID.
-  var STORE_URL_IOS = 'https://apps.apple.com/app/id6808959698';
+  // redirects visitors to their own storefront; itsct/itscg are the badge
+  // campaign params from Apple's marketing-tools embed. Android stays
+  // hidden until the Play listing is live — then fill in STORE_URL_ANDROID.
+  var STORE_URL_IOS = 'https://apps.apple.com/app/id6808959698?itsct=apps_box_badge&itscg=30200';
   var STORE_URL_ANDROID = null; // 'https://play.google.com/store/apps/details?id=com.entrail.callitquits'
 
   var params = new URLSearchParams(location.search);
@@ -146,15 +153,48 @@
   }
 
   // People with the app installed normally never reach this page — the OS
-  // opens the app straight from the link. Everyone else gets their store.
+  // opens the app straight from the link. Everyone else gets their store,
+  // shown as the official badge artwork.
   var isAndroid = /Android/i.test(navigator.userAgent);
   var store = document.getElementById('store');
+  var badge = document.getElementById('storeBadge');
+  var isGerman =
+    (((navigator.languages || [])[0] || navigator.language || 'en'))
+      .toLowerCase().indexOf('de') === 0;
+  var darkMq = window.matchMedia
+    ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  // If Apple's/Google's badge CDN is unreachable, degrade to the plain
+  // text button this page used pre-badges.
+  badge.onerror = function () {
+    store.className = 'btn';
+    store.textContent = badge.alt;
+  };
+
+  // Preferred black badge on light backgrounds, alternative white badge on
+  // dark ones (developer.apple.com/app-store/marketing/guidelines).
+  function setAppleBadge() {
+    badge.src =
+      'https://tools.applemediaservices.com/api/badges/download-on-the-app-store/' +
+      (darkMq && darkMq.matches ? 'white' : 'black') + '/' +
+      (isGerman ? 'de-de' : 'en-us') + '?size=250x83';
+  }
+
   if (!isAndroid) {
+    badge.alt = isGerman ? 'Laden im App Store' : 'Download on the App Store';
     store.href = STORE_URL_IOS;
+    setAppleBadge();
+    if (darkMq && darkMq.addEventListener) {
+      darkMq.addEventListener('change', setAppleBadge);
+    }
     store.classList.remove('hidden');
   } else if (STORE_URL_ANDROID) {
+    badge.alt = isGerman ? 'Jetzt bei Google Play' : 'Get it on Google Play';
+    badge.className = 'play';
+    badge.src = 'https://play.google.com/intl/' + (isGerman ? 'de_de' : 'en_us') +
+      '/badges/static/images/badges/' + (isGerman ? 'de' : 'en') +
+      '_badge_web_generic.png';
     store.href = STORE_URL_ANDROID;
-    store.textContent = 'Get it on Google Play';
     store.classList.remove('hidden');
   } else {
     document.getElementById('installNote').textContent =

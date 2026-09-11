@@ -18,8 +18,9 @@ host, which project pages (like `call-it-quits-support`) cannot do.
   app later uses Play App Signing, use the Play Console's app-signing
   certificate instead).
 - `join/index.html` — fallback landing page for people **without** the app:
-  shows the invite code, a `callitquits://` open-in-app button, and a store
-  button routed by device — iOS/desktop go to
+  shows the invite code, a `callitquits://` open-in-app button, and the
+  official store badge routed by device (Apple's marketing-tools artwork,
+  black/white per color scheme, EN/DE per browser language) — iOS/desktop go to
   `https://apps.apple.com/app/id6808959698` (live since 2026-09); Android
   shows a "coming soon" note until the Play listing exists, then set
   `STORE_URL_ANDROID` in that file to
